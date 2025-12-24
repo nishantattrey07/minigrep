@@ -1,0 +1,79 @@
+**Ripgrep** (executable name: `rg`) is a command-line search tool that recursively searches your current directory for a regex pattern. It is widely considered the modern successor to classic tools like `grep`, `ack`, and `ag` (The Silver Searcher).
+
+Here is the complete breakdown of what it is, how it works, and its feature set.
+
+---
+
+### **1. Core Identity & Language**
+* **Built In:** **Rust** 🦀
+* **Why Rust matters here:** The choice of Rust allows ripgrep to be memory-safe and thread-safe without a garbage collector. It leverages Rust's aggressive optimizations, LLVM backend, and sophisticated regex engine to achieve speeds that often max out the disk IO bandwidth.
+
+### **2. The "Killer Feature": Smart Filtering**
+By default, ripgrep respects your development environment. This is what makes it superior to standard `grep` for developers.
+* **Respects `.gitignore`:** It automatically reads your `.gitignore` files and ignores the files listed there.
+* **Ignores Hidden Files:** It skips hidden files and directories (like `.git/`) by default.
+* **Ignores Binary Files:** It automatically detects and skips binary files to avoid printing garbage characters to your terminal.
+
+> **Note:** You can disable these smart filters with flags like `-u` (search hidden), `-uu` (search ignored), and `-uuu` (search binary).
+
+### **3. Performance Architecture**
+Ripgrep is famously fast.
+
+* **Parallelism:** It uses a multi-threaded search by default, utilizing all available CPU cores to traverse directories.
+* **SIMD Acceleration:** It uses Single Instruction, Multiple Data (SIMD) protocols to search for needle strings in haystacks incredibly fast.
+* **Memory Mapping:** For large files, it can use memory maps to avoid intermediate buffer copies.
+
+---
+
+### **4. Comprehensive Feature List**
+
+#### **Search Capabilities**
+* **Regex Engine:** Uses Rust’s default regex engine (finite automata-based), which guarantees linear time execution.
+* **PCRE2 Support (`-P`):** If you need advanced regex features like look-around and backreferences (which standard Rust regex doesn't support for performance reasons), you can enable the PCRE2 engine.
+* **Fixed Strings (`-F`):** Treat the pattern as a literal string rather than a regex (faster).
+* **Case Insensitive (`-i`):** Search without case sensitivity.
+* **Invert Match (`-v`):** Show lines that *do not* match the pattern.
+
+#### **File Type Filtering**
+Instead of writing complex include/exclude patterns, `rg` knows file types.
+* **Search specific types:** `rg -tpy foo` (Searches only Python files for "foo").
+* **Exclude specific types:** `rg -Tjs foo` (Searches everywhere *except* JavaScript files).
+* **List supported types:** `rg --type-list` shows all built-in file definitions (e.g., `rust: *.rs`, `web: *.html, *.css, *.js`).
+
+#### **Output & Formatting**
+* **Context (`-C`):** Show lines before and after the match (e.g., `rg -C 3 "error"` shows 3 lines of context).
+* **Only Matching (`-o`):** Print only the specific part of the line that matched, not the whole line.
+* **Line Numbers (`-n`):** On by default when searching multiple files.
+* **JSON Output (`--json`):** Outputs results in structured JSON lines, making it perfect for integration into other tools or IDEs (VS Code uses this).
+* **Head/Tail:** Limit output to the first few matches.
+
+#### **Advanced Features**
+* **Search & Replace:** You can use `rg` to perform replacements in the output (standard out), though it does not edit files in place by default.
+    * *Example:* `rg "foo" -r "bar"` will output the lines with "foo" replaced by "bar".
+* **Compressed Files (`-z`):** Can search directly inside `.gzip`, `.bzip2`, `.lzma`, etc., without decompressing them first.
+* **Text Encoding:** Automatically detects text encoding (UTF-8, UTF-16, Latin-1, etc.) and handles it correctly.
+* **Preprocessor (`--pre`):** You can pipe files through a tool before searching. Ideally used for searching PDFs or images by piping them through a text extractor first.
+
+---
+
+### **5. Summary: `rg` vs. The Rest**
+
+| Feature | `grep` | `ack` | `ag` (Silver Searcher) | `rg` (Ripgrep) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Language** | C | Perl | C | **Rust** |
+| **Recurse by default** | No | Yes | Yes | **Yes** |
+| **.gitignore support** | No | No | Yes | **Yes** |
+| **Speed** | Fast | Slow | Very Fast | **Fastest** |
+| **Regex Engine** | POSIX | Perl | PCRE | **Rust (Finite Automata)** |
+
+### **6. How to Install**
+
+* **macOS:** `brew install ripgrep`
+* **Windows:** `choco install ripgrep` or `winget install BurntSushi.ripgrep.MSVC`
+* **Linux (Debian/Ubuntu):** `sudo apt-get install ripgrep`
+* **Rust (Cargo):** `cargo install ripgrep`
+
+### **Would you like me to...**
+Give you a "cheat sheet" of the 5 most useful `ripgrep` commands for daily coding workflows?
+
+https://github.com/BurntSushi/ripgrep
